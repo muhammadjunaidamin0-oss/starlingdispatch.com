@@ -12,7 +12,7 @@
   ───────────────────────────────────────────── */
   var CONFIG = {
     whatsapp: {
-      number: '19162090883',
+      number: '17438882266',
       message: 'Hi Starling Dispatch! I\'m interested in your 14-day free dispatch trial. Can you tell me more?'
     },
     exitPopup: {
@@ -152,7 +152,6 @@
   transition: color 0.2s;
 }
 #sd-exit-close:hover { color: #fff; }
-.sd-exit-emoji { font-size: 48px; display: block; margin-bottom: 16px; }
 .sd-exit-eyebrow {
   font-size: 11px;
   font-weight: 700;
@@ -377,7 +376,6 @@
     overlay.innerHTML = `
       <div id="sd-exit-modal">
         <button id="sd-exit-close" aria-label="Close">✕</button>
-        <span class="sd-exit-emoji">🚛</span>
         <div class="sd-exit-eyebrow">Wait — Don't Leave Empty-Handed</div>
         <h2 class="sd-exit-title">Get <span>14 Days FREE</span><br>Dispatch Service</h2>
         <p class="sd-exit-body">
@@ -403,7 +401,7 @@
           </div>
         </div>
         <a href="contact.html" class="sd-exit-btn-primary" id="sd-exit-cta">
-          🚀 Claim My 14-Day Free Trial
+          Claim My 14-Day Free Trial
         </a>
         <button class="sd-exit-dismiss" id="sd-exit-no">No thanks, I'll keep hunting loads myself</button>
       </div>

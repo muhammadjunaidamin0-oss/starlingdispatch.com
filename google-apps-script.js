@@ -39,7 +39,7 @@ const CONFIG = {
 
   // Company Branding for Email Notifications
   COMPANY_NAME: "Starling Dispatch",
-  HOTLINE_PHONE: "+1 (916) 209-0883",
+  HOTLINE_PHONE: "+1 (743) 888-2266",
   WEBSITE_URL: "https://starlingdispatch.com"
 };
 
