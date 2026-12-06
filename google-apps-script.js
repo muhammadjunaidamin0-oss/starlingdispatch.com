@@ -95,15 +95,21 @@ function doPost(e) {
       "New Lead" // Status column for your dispatch team
     ]);
 
-    // 2. Send Instant Email Notification
-    sendLeadEmailNotification({
+    // 2. Notify the owner after saving the lead. Each channel is independent.
+    const lead = {
       date: formattedDate,
       companyName: companyName,
       phoneNumber: phoneNumber,
       emailAddress: emailAddress,
       equipmentType: equipmentType,
       messageNotes: messageNotes
-    });
+    };
+    try {
+      sendLeadEmailNotification(lead);
+    } catch (emailError) {
+      Logger.log("Lead email notification failed; lead was saved.");
+    }
+    sendLeadWhatsAppNotification(lead);
 
     // 3. Return JSON Success Response
     return ContentService.createTextOutput(
@@ -223,7 +229,7 @@ function sendLeadEmailNotification(lead) {
       </div>
       <div class="content">
         <div class="alert-banner">
-          <strong>⚡ Action Required:</strong> Contact this carrier within 15 minutes to confirm account and book loads.
+          <strong>⚡ Action Required:</strong> Follow up with this carrier to discuss service availability and requirements.
         </div>
 
         <table class="lead-table">
@@ -302,12 +308,117 @@ function onFormSubmit(e) {
   if (!e || !e.values) return;
   // e.values: [Timestamp, Company, Phone, Email, Truck, Notes]
   const vals = e.values;
-  sendLeadEmailNotification({
+  const lead = {
     date: vals[0] || new Date().toLocaleString(),
     companyName: vals[1] || "N/A",
     phoneNumber: vals[2] || "N/A",
     emailAddress: vals[3] || "N/A",
     equipmentType: vals[4] || "Not specified",
     messageNotes: vals[5] || "None"
-  });
+  };
+  try {
+    sendLeadEmailNotification(lead);
+  } catch (emailError) {
+    Logger.log("Lead email notification failed.");
+  }
+  sendLeadWhatsAppNotification(lead);
+}
+
+
+/**
+ * Optional owner-only WhatsApp lead alerts via the official Meta Cloud API.
+ * Disabled until the owner completes setup; never store tokens in GitHub.
+ * See WHATSAPP_SETUP_GUIDE.md for Script Properties and template details.
+ */
+function sendLeadWhatsAppNotification(lead) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty("WA_ENABLED") !== "true") return;
+    const token = props.getProperty("WA_ACCESS_TOKEN");
+    const sender = props.getProperty("WA_PHONE_NUMBER_ID");
+    const recipient = (props.getProperty("WA_RECIPIENT") || "").replace(/^\+/, "");
+    const version = props.getProperty("WA_GRAPH_VERSION") || "";
+    const template = props.getProperty("WA_TEMPLATE_NAME") || "starling_new_carrier";
+    const language = props.getProperty("WA_TEMPLATE_LANGUAGE") || "en_US";
+    if (!token || !/^\d+$/.test(sender || "") || !/^[1-9]\d{7,14}$/.test(recipient) ||
+        !/^v\d+\.\d+$/.test(version) || !/^[a-z0-9_]+$/.test(template)) {
+      Logger.log("WhatsApp alert skipped: incomplete or invalid setup.");
+      return;
+    }
+
+    // Public website endpoint: do not send alerts for empty or malformed leads.
+    if (!lead.companyName || lead.companyName === "N/A" ||
+        !/^[+()\d\s.-]{7,30}$/.test(String(lead.phoneNumber || "")) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.emailAddress || ""))) {
+      Logger.log("WhatsApp alert skipped: invalid required fields.");
+      return;
+    }
+
+    // Daily safeguard against abusive submissions and unexpected messaging costs.
+    // Counts send attempts, not deliveries; email and the sheet are unaffected.
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) {
+      Logger.log("WhatsApp alert skipped: rate-limit lock unavailable.");
+      return;
+    }
+    try {
+      const day = Utilities.formatDate(new Date(), "UTC", "yyyy-MM-dd");
+      const key = "WA_DAILY_COUNT";
+      const saved = (props.getProperty(key) || "").split(":");
+      const count = saved[0] === day ? Number(saved[1]) || 0 : 0;
+      const configuredLimit = Number(props.getProperty("WA_DAILY_LIMIT") || "20");
+      const limit = Number.isFinite(configuredLimit) ? Math.max(1, Math.min(100, Math.floor(configuredLimit))) : 20;
+      if (count >= limit) {
+        Logger.log("WhatsApp daily alert limit reached; lead remains in backup channels.");
+        return;
+      }
+      props.setProperty(key, day + ":" + (count + 1));
+    } finally {
+      lock.releaseLock();
+    }
+
+    // The approved template has six positional body parameters. Clean whitespace
+    // and bound lengths for template delivery. Complete original data stays in the sheet.
+    function field(value, max) {
+      const text = String(value || "Not provided").replace(/\s+/g, " ").trim() || "Not provided";
+      return text.length > max ? text.slice(0, max - 1) + "…" : text;
+    }
+    const values = [
+      field(lead.companyName, 100), field(lead.phoneNumber, 30),
+      field(lead.emailAddress, 120), field(lead.equipmentType, 60),
+      field(lead.messageNotes, 350), field(lead.date, 60)
+    ];
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: recipient,
+      type: "template",
+      template: {
+        name: template,
+        language: { code: language },
+        components: [{
+          type: "body",
+          parameters: values.map(function (value) {
+            return { type: "text", text: value };
+          })
+        }]
+      }
+    };
+    const response = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + sender + "/messages", {
+      method: "post",
+      contentType: "application/json",
+      headers: { Authorization: "Bearer " + token },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    const status = response.getResponseCode();
+    // No personal data, credentials, or raw API response bodies in logs.
+    if (status >= 200 && status < 300) {
+      Logger.log("WhatsApp alert accepted by API; delivery not yet verified.");
+    } else {
+      Logger.log("WhatsApp alert rejected (HTTP " + status + "); lead retained in backup channels.");
+    }
+  } catch (error) {
+    Logger.log("WhatsApp notification failed; check configuration and backup channels.");
+  }
 }
