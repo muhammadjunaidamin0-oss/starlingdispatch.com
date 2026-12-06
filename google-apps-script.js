@@ -225,7 +225,7 @@ function sendLeadEmailNotification(lead) {
     <div class="container">
       <div class="header">
         <h1>Starling Dispatch</h1>
-        <p>🚛 New 14-Day Free Trial Lead</p>
+        <p>🚛 New Carrier Application — 7-Day Trial Inquiry</p>
       </div>
       <div class="content">
         <div class="alert-banner">
@@ -261,7 +261,7 @@ function sendLeadEmailNotification(lead) {
 
         <div style="text-align: center; margin-top: 24px;">
           <a href="tel:${escapeHtml(lead.phoneNumber)}" class="btn btn-call">📞 Call Carrier</a>
-          <a href="mailto:${escapeHtml(lead.emailAddress)}?subject=Starling%20Dispatch%20-%20Your%2014-Day%20Free%20Trial" class="btn btn-email">✉️ Reply by Email</a>
+          <a href="mailto:${escapeHtml(lead.emailAddress)}?subject=Starling%20Dispatch%20-%20Your%207-Day%20Free%20Trial" class="btn btn-email">✉️ Reply by Email</a>
           <a href="${ssUrl}" target="_blank" class="btn btn-sheet">📊 Open Leads Sheet</a>
         </div>
       </div>
