@@ -389,7 +389,7 @@
           </div>
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
-            <span>Top DAT iQ &amp; Truckstop rates negotiated for you</span>
+            <span>Freight rate evaluation and negotiation support</span>
           </div>
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
@@ -541,7 +541,7 @@
   function init() {
     initWhatsApp();
     initExitPopup();
-    initToasts();
+    // Customer activity notifications disabled until real, authorized activity exists.
     trackUTM();
   }
 
