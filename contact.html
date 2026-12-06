@@ -69,7 +69,7 @@
 </ul>
 </nav>
 <div class="header-cta">
-<a href="contact.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 11.5px; text-transform: uppercase;">Setup Carrier Profile in 5 Mins</a>
+<a href="contact.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 11.5px; text-transform: uppercase;">Start Carrier Application</a>
 </div>
 <button class="nav-toggle" aria-label="Open menu">☰</button>
 </div>
@@ -80,7 +80,7 @@
 <div class="breadcrumb"><a href="index.html">Home</a> / Contact</div>
 <span class="section-label">Carrier Onboarding</span>
 <h1>EXPRESS CARRIER ONBOARDING</h1>
-<p class="lead">Setup your carrier profile in under 5 minutes. Start booking high-paying DAT iQ & Truckstop loads immediately with zero binding contracts.</p>
+<p class="lead">Tell us about your truck or fleet. We will review your requirements, service availability and onboarding terms before dispatch begins.</p>
 </div>
 </section>
 
@@ -92,7 +92,7 @@
 <div class="contact-info reveal">
 <span class="section-label">Direct Reach</span>
 <h2 class="section-title" style="font-size: 36px;">WE'RE READY WHEN <span>YOU ARE</span></h2>
-<p style="color:var(--gray-mid); line-height:1.75; margin-bottom:36px;">Reach our carrier onboarding team directly, or fill out the carrier application form and we'll contact you to confirm your account and secure your first premium load.</p>
+<p style="color:var(--gray-mid); line-height:1.75; margin-bottom:36px;">Contact us directly or complete the carrier application so we can discuss your equipment, preferred lanes and dispatch requirements.</p>
 
 <div style="display:flex; flex-direction:column; gap:24px;">
 <div class="contact-detail">
@@ -129,7 +129,7 @@
 
 <div class="contact-form-card reveal-scale">
 <h3>Carrier Application</h3>
-<p>Complete the form below and our onboarding manager will contact you within 15 minutes.</p>
+<p>Complete the form below and we will follow up to discuss your requirements. Please do not include sensitive documents in this form.</p>
 <form id="onboard-form" action="https://docs.google.com/forms/u/0/d/1YBFeIpS_d1EathfPf9JLi3m9CEcAERK4b8gVJcYxXL4/formResponse" method="POST">
 
 <div class="form-row">
@@ -163,7 +163,7 @@
 
 <div class="form-group">
 <label for="message">MC / DOT Number & Preferred Operating Lanes</label>
-<textarea id="message" name="message" data-entry="entry.1538572422" rows="3" placeholder="Enter your MC/DOT number, target rates ($/mi), and preferred operating states..."></textarea>
+<textarea id="message" name="message" data-entry="entry.1538572422" rows="3" placeholder="MC/DOT, truck count, authority status, preferred lanes and dispatch needs..."></textarea>
 </div>
 
 <div class="form-group" style="margin-bottom: 16px;">
@@ -173,7 +173,7 @@
   </label>
 </div>
 <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">
-  <span class="btn-text">Activate My 14-Day Free Trial</span>
+  <span class="btn-text">Submit Carrier Application</span>
 </button>
 
 <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
@@ -190,7 +190,7 @@
 <div class="footer-grid">
 <div>
   <div class="footer-logo"><img src="starling-dispatch-logo-dark.svg" alt="Starling Dispatch" loading="lazy" width="180" height="34" /></div>
-  <p class="footer-brand-desc">Professional freight dispatching for owner-operators and carrier fleets across the continental United States. DAT iQ & Truckstop certified.</p>
+  <p class="footer-brand-desc">Professional freight dispatching for owner-operators and carrier fleets across the continental United States.</p>
 </div>
 <div class="footer-col">
   <h4>Services</h4>
@@ -239,11 +239,11 @@
 
 <div class="sticky-cta">
   <div class="sticky-cta-text">
-    <strong>Start Your 14-Day Free Trial</strong> <span class="hide-mobile">— No Setup Fee, No Contracts</span>
+    <strong>Ask About Our 14-Day Trial</strong> <span class="hide-mobile">— Ask About Trial Terms</span>
   </div>
   <div class="sticky-cta-actions">
     <a href="tel:+17438882266" class="btn btn-ghost" style="padding:9px 14px; font-size:11px;">Call Us</a>
-    <a href="contact.html" class="btn btn-primary" style="padding:9px 18px; font-size:11px;">Free Trial</a>
+    <a href="contact.html" class="btn btn-primary" style="padding:9px 18px; font-size:11px;">Ask About Trial</a>
     <button class="sticky-cta-close" aria-label="Dismiss">✕</button>
   </div>
 </div>
@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       submitBtn.disabled = false;
       submitBtn.classList.remove('is-loading');
-      if (btnText) btnText.textContent = 'Activate My 14-Day Free Trial';
+      if (btnText) btnText.textContent = 'Submit Carrier Application';
     }
   }
 
@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setLoading(false);
     status.style.display = 'block';
     status.className = 'form-status success';
-    status.innerHTML = '<strong>✅ Application Received!</strong><br>Thank you for choosing Starling Dispatch. Our onboarding manager will review your details and contact you within 15 minutes.';
+    status.innerHTML = '<strong>✅ Application Received!</strong><br>Thank you for choosing Starling Dispatch. We will review your details and follow up to discuss service availability.';
     form.reset();
   }
 
