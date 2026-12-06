@@ -138,7 +138,7 @@
 <div class="contact-form-card reveal-scale">
 <h3>Carrier Application</h3>
 <p>Complete the form below to apply. Eligible carriers may request a seven-day Standard dispatch trial for one truck. Submission does not start the trial. Please do not include sensitive documents.</p>
-<form id="onboard-form" action="https://docs.google.com/forms/u/0/d/1YBFeIpS_d1EathfPf9JLi3m9CEcAERK4b8gVJcYxXL4/formResponse" method="POST">
+<form id="onboard-form" method="POST">
 
 <div class="form-row">
 <div class="form-group">
@@ -180,14 +180,14 @@
     <span>I agree to Starling Dispatch's <a href="terms-of-service.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Terms of Service</a> and <a href="privacy-policy.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Privacy Policy</a>, and consent to being contacted by phone and/or email regarding freight dispatch services. *</span>
   </label>
 </div>
-<button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">
+<button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;" disabled>
   <span class="btn-text">Submit Carrier Application</span>
 </button>
 
 <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
 </form>
 
-<iframe name="hidden-submit-frame" style="display:none;" title="form submission target"></iframe>
+<noscript>Please enable JavaScript to submit this form, or contact <a href="mailto:support@starlingdispatch.com">support@starlingdispatch.com</a>.</noscript>
 </div>
 </div>
 </div>
@@ -260,23 +260,15 @@
 <script src="growth.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  /**
-   * =========================================================================
-   * GOOGLE APPS SCRIPT WEBHOOK URL:
-   * Paste your deployed Google Apps Script Web App URL below (see LEADS_SETUP_GUIDE.md).
-   * If left blank, it seamlessly submits to the Google Forms fallback endpoint.
-   * =========================================================================
-   */
   var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjPPPnQep2kkCFQVDy8zt4v56pc12KyWxsqHscznrzbBGHxptoPzLpciQeCqUtvo76/exec";
-  var GOOGLE_FORM_ACTION = "https://docs.google.com/forms/u/0/d/1YBFeIpS_d1EathfPf9JLi3m9CEcAERK4b8gVJcYxXL4/formResponse";
 
   var form = document.getElementById('onboard-form');
   var status = document.getElementById('form-status');
   var submitBtn = document.getElementById('submit-btn');
   var btnText = submitBtn ? submitBtn.querySelector('.btn-text') : null;
-  var frame = document.querySelector('iframe[name="hidden-submit-frame"]');
 
-  if (!form || !status) return;
+  if (!form || !status || !submitBtn) return;
+  var submitting = false;
 
   function setLoading(loading) {
     if (!submitBtn) return;
@@ -309,76 +301,52 @@ document.addEventListener('DOMContentLoaded', function () {
     status.innerHTML = '<strong>⚠️ Submission Notice:</strong> ' + (msg || 'Unable to connect.') + '<br>Please call our dispatch desk directly at <a href="tel:+17438882266" style="color:var(--white); font-weight:700; text-decoration:underline;">+1 (743) 888-2266</a> or email <a href="mailto:support@starlingdispatch.com" style="color:var(--white); font-weight:700; text-decoration:underline;">support@starlingdispatch.com</a>.';
   }
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (submitting || !form.reportValidity()) return;
 
-    var nameVal = (document.getElementById('name') || {}).value || '';
-    var phoneVal = (document.getElementById('phone') || {}).value || '';
-    var emailVal = (document.getElementById('email') || {}).value || '';
-    var truckVal = (document.getElementById('truck') || {}).value || '';
-    var messageVal = (document.getElementById('message') || {}).value || '';
+    var payload = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      truck: document.getElementById('truck').value,
+      message: document.getElementById('message').value.trim(),
+      source: 'Website Carrier Onboarding Form'
+    };
 
-    if (!nameVal || !phoneVal || !emailVal) {
-      showError('Please fill in all required fields (Company Name, Phone, and Email).');
+    if (!payload.name || !payload.phone || !payload.email) {
+      showError('Please fill in the company name, phone number and email address.');
       return;
     }
 
+    submitting = true;
     setLoading(true);
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 25000);
 
-    if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim().startsWith('http')) {
-      // ── Method A: Direct Google Apps Script Webhook (Saves to Sheet & Emails support@starlingdispatch.com) ──
-      var payload = {
-        name: nameVal,
-        phone: phoneVal,
-        email: emailVal,
-        truck: truckVal,
-        message: messageVal,
-        source: 'Website Carrier Onboarding Form'
-      };
-
-      fetch(GOOGLE_SCRIPT_URL.trim(), {
+    try {
+      // A simple CORS POST lets us read the Apps Script receipt without preflight.
+      var response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
-        mode: 'no-cors',
+        mode: 'cors',
+        credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-      .then(function () {
-        showSuccess();
-      })
-      .catch(function (err) {
-        showSuccess(); // Google Apps Script still receives and logs payload even if browser restricts response read
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
-
-    } else {
-      // ── Method B: Direct Google Form Submission Fallback ──
-      var formData = new FormData();
-      formData.append('entry.1884550941', nameVal);
-      formData.append('entry.441313333', phoneVal);
-      formData.append('entry.1623815691', emailVal);
-      formData.append('entry.824233526', truckVal);
-      formData.append('entry.1538572422', messageVal);
-
-      fetch(GOOGLE_FORM_ACTION, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: formData
-      })
-      .then(function () {
-        showSuccess();
-      })
-      .catch(function () {
-        // Submit via hidden frame fallback
-        if (frame) {
-          form.target = 'hidden-submit-frame';
-          form.action = GOOGLE_FORM_ACTION;
-          form.submit();
-          setTimeout(showSuccess, 1200);
-        } else {
-          showError('Could not send application. Please contact us directly.');
-        }
-      });
+      if (!response.ok) throw new Error('Unexpected HTTP status');
+      var receipt = await response.json();
+      if (!receipt || receipt.status !== 'success') throw new Error('Missing save confirmation');
+      showSuccess();
+    } catch (_) {
+      // The request may have reached Google. Do not resubmit it automatically.
+      showError('We couldn’t confirm that your application was received. Your entries are still here. Please contact us to check before submitting again.');
+    } finally {
+      clearTimeout(timeout);
+      submitting = false;
     }
   });
+  submitBtn.disabled = false;
 });
 </script>
 </body>
