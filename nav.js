@@ -130,15 +130,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ── 6. Calculator Engine (DAT + Truckstop) — Updated This Week ──
+  // ── 6. Calculator Engine — Illustrative assumptions ──
   var spotMarketData = {
-    'dry-van':    { dat: 3.08, truckstop: 3.15, bestSource: 'Truckstop' },
-    'reefer':     { dat: 3.72, truckstop: 3.78, bestSource: 'Truckstop' },
-    'flatbed':    { dat: 3.96, truckstop: 3.90, bestSource: 'DAT iQ' },
-    'step-deck':  { dat: 4.05, truckstop: 4.18, bestSource: 'Truckstop' },
-    'power-only': { dat: 2.85, truckstop: 2.80, bestSource: 'DAT iQ' },
-    'box-truck':  { dat: 2.68, truckstop: 2.62, bestSource: 'DAT iQ' },
-    'hotshot':    { dat: 3.52, truckstop: 3.58, bestSource: 'Truckstop' }
+    'dry-van':    { dat: 3.08, truckstop: 3.15, bestSource: 'Scenario B' },
+    'reefer':     { dat: 3.72, truckstop: 3.78, bestSource: 'Scenario B' },
+    'flatbed':    { dat: 3.96, truckstop: 3.90, bestSource: 'Scenario A' },
+    'step-deck':  { dat: 4.05, truckstop: 4.18, bestSource: 'Scenario B' },
+    'power-only': { dat: 2.85, truckstop: 2.80, bestSource: 'Scenario A' },
+    'box-truck':  { dat: 2.68, truckstop: 2.62, bestSource: 'Scenario A' },
+    'hotshot':    { dat: 3.52, truckstop: 3.58, bestSource: 'Scenario B' }
   };
 
   var activeRateSource = 'highest';
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var netWeekly = grossWeekly - fee;
     var dataObj = spotMarketData[truckType] || spotMarketData['dry-van'];
     calcGross.textContent = '$' + grossWeekly.toLocaleString();
-    calcNet.textContent = '$' + netWeekly.toLocaleString() + '/wk after 6% dispatch (' + dataObj.bestSource + ' @ $' + rpm.toFixed(2) + '/mi)';
+    calcNet.textContent = '$' + netWeekly.toLocaleString() + '/wk after 6% Standard fee, before expenses (assumed $' + rpm.toFixed(2) + '/mi)';
   }
 
   if (calcSourceBtns.length > 0) {
