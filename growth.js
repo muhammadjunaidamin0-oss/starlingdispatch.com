@@ -13,7 +13,7 @@
   var CONFIG = {
     whatsapp: {
       number: '17438882266',
-      message: 'Hi Starling Dispatch! I\'m interested in your 14-day free dispatch trial. Can you tell me more?'
+      message: 'Hi Starling Dispatch! I\'m interested in your 7-day Standard dispatch trial. Can you tell me more?'
     },
     exitPopup: {
       delay: 8000,          // ms before exit-intent activates
@@ -377,15 +377,15 @@
       <div id="sd-exit-modal">
         <button id="sd-exit-close" aria-label="Close">✕</button>
         <div class="sd-exit-eyebrow">Wait — Don't Leave Empty-Handed</div>
-        <h2 class="sd-exit-title">Get <span>14 Days FREE</span><br>Dispatch Service</h2>
+        <h2 class="sd-exit-title">Get <span>7 Days FREE</span><br>Dispatch Service</h2>
         <p class="sd-exit-body">
-          Before you go — activate your free trial and let us book your first high-paying load.
-          No contracts, no setup fee, zero risk.
+          Apply for seven days of Standard dispatch support for one eligible truck.
+          No dispatch commission or setup fee during the trial.
         </p>
         <div class="sd-exit-perks">
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
-            <span>Dedicated dispatcher books loads within hours</span>
+            <span>Carrier-approved load sourcing support</span>
           </div>
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
@@ -393,15 +393,15 @@
           </div>
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
-            <span>All paperwork, rate cons &amp; factoring handled</span>
+            <span>Paperwork and factoring coordination</span>
           </div>
           <div class="sd-exit-perk">
             <div class="sd-exit-perk-icon">✓</div>
-            <span>Cancel anytime — no binding contract</span>
+            <span>No automatic paid enrollment</span>
           </div>
         </div>
         <a href="contact.html" class="sd-exit-btn-primary" id="sd-exit-cta">
-          Claim My 14-Day Free Trial
+          Apply for My 7-Day Trial
         </a>
         <button class="sd-exit-dismiss" id="sd-exit-no">No thanks, I'll keep hunting loads myself</button>
       </div>
