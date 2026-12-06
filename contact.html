@@ -47,6 +47,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
+<style>
+#onboard-form #consent{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:inline-grid;place-content:center;width:20px;height:20px;min-width:20px;min-height:20px;flex:0 0 20px;padding:0;margin:2px 0 0;border:1px solid var(--gold,#d4a017);border-radius:4px;background:#071020;cursor:pointer;}
+#onboard-form #consent::before{content:"";width:10px;height:6px;border-left:2px solid #071020;border-bottom:2px solid #071020;transform:rotate(-45deg);visibility:hidden;}
+#onboard-form #consent:checked{background:var(--gold,#d4a017);border-color:var(--gold,#d4a017);}
+#onboard-form #consent:checked::before{visibility:visible;}
+#onboard-form #consent:focus-visible{outline:2px solid var(--gold,#d4a017);outline-offset:3px;}
+@media(forced-colors:active){#onboard-form #consent{appearance:auto;-webkit-appearance:checkbox;}#onboard-form #consent::before{display:none;}}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -168,7 +176,7 @@
 
 <div class="form-group" style="margin-bottom: 16px;">
   <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:13px; color:var(--gray-light); line-height:1.5;">
-    <input type="checkbox" id="consent" name="consent" required style="appearance:auto; -webkit-appearance:checkbox; width:18px; height:18px; min-width:18px; min-height:18px; flex:0 0 18px; padding:0; margin:2px 0 0; background:revert; border:revert; border-radius:revert; accent-color:var(--gold); cursor:pointer;" />
+    <input type="checkbox" id="consent" name="consent" required  />
     <span>I agree to Starling Dispatch's <a href="terms-of-service.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Terms of Service</a> and <a href="privacy-policy.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Privacy Policy</a>, and consent to being contacted by phone and/or email regarding freight dispatch services. *</span>
   </label>
 </div>
