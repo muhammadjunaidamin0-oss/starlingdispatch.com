@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ── 6. Standard dispatch fee calculator ──
-  var standardRates = { 'dry-van':5, 'reefer':5, 'flatbed':5, 'power-only':5, 'box-truck':8, 'hotshot':7 };
+  var standardRates = {"dry-van":6,"reefer":6,"flatbed":7,"power-only":6,"box-truck":9,"hotshot":8};
   var calcTruck = document.getElementById('calc-truck');
   var calcRevenue = document.getElementById('calc-revenue');
   var calcRate = document.getElementById('calc-rate');

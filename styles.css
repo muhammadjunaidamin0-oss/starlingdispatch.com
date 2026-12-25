@@ -618,3 +618,11 @@ body:has(#onboard-form) #sd-wa-btn{bottom:20px;right:18px;}
 .rate-page-hero + .equipment-pricing .rate-options{margin-top:20px;}
 .rate-page-hero .rates-at-a-glance{font-weight:700;color:var(--gold-light);font-size:clamp(16px,2vw,20px);margin:0 0 10px;}
 @media(max-width:800px){.hero-content h1{font-size:clamp(32px,8.6vw,49px);}.rate-page-hero{padding:110px 0 24px;}.rate-page-hero .rates-at-a-glance{font-size:16px;}.rate-page-hero + .equipment-pricing{padding-top:24px;}}
+
+/* Four equipment pricing categories; existing dedicated/fleet cards unchanged. */
+.standard-rate-options{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;}
+.standard-rate-options .rate-option{padding:22px;min-width:0;}
+.standard-rate-options .rate-option h3{min-height:2.6em;line-height:1.3;}
+.standard-rate-options .rate-number{font-size:clamp(38px,4vw,54px);}
+@media(max-width:1100px){.standard-rate-options{grid-template-columns:repeat(2,minmax(0,1fr));}.standard-rate-options .rate-option h3{min-height:auto;}}
+@media(max-width:600px){.standard-rate-options{grid-template-columns:1fr;}.standard-rate-options .rate-option{padding:22px;}}

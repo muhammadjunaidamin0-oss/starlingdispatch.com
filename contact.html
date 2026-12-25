@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!form || !status || !submitBtn) return;
   var submitting = false;
   var choices = {"dry-van":"Dry Van (53')","reefer":"Reefer","flatbed":"Flatbed / Step Deck","power-only":"Power Only","box-truck":"Box Truck (26')","hotshot":"Hotshot (40')"};
-  var rates = {"Dry Van (53')":5,"Reefer":5,"Flatbed / Step Deck":5,"Power Only":5,"Box Truck (26')":8,"Hotshot (40')":7};
+  var rates = {"Dry Van (53')":6,"Reefer":6,"Flatbed / Step Deck":7,"Power Only":6,"Box Truck (26')":9,"Hotshot (40')":8};
   var params = new URLSearchParams(window.location.search);
   var truck = document.getElementById('truck');
   var feeNote = document.getElementById('equipment-fee');
