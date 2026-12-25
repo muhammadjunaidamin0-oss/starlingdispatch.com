@@ -110,6 +110,7 @@ function doPost(e) {
       Logger.log("Lead email notification failed; lead was saved.");
     }
     sendLeadWhatsAppNotification(lead);
+    sendLeadTelegramNotification(lead);
 
     // 3. Return JSON Success Response
     return ContentService.createTextOutput(
@@ -322,6 +323,7 @@ function onFormSubmit(e) {
     Logger.log("Lead email notification failed.");
   }
   sendLeadWhatsAppNotification(lead);
+  sendLeadTelegramNotification(lead);
 }
 
 
@@ -420,5 +422,154 @@ function sendLeadWhatsAppNotification(lead) {
     }
   } catch (error) {
     Logger.log("WhatsApp notification failed; check configuration and backup channels.");
+  }
+}
+
+
+/**
+ * Owner-only Telegram lead alerts. Disabled by default.
+ * See TELEGRAM_SETUP_GUIDE.md. Never publish bot tokens or chat IDs.
+ */
+function telegramRequest_(token, method, payload) {
+  // Only these two Telegram Bot API methods are used.
+  if (!/^[0-9]+:[A-Za-z0-9_-]+$/.test(token || "") ||
+      ["getUpdates", "sendMessage"].indexOf(method) === -1) {
+    throw new Error("Telegram configuration is incomplete.");
+  }
+  try {
+    const response = UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/" + method, {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    const status = response.getResponseCode();
+    if (status < 200 || status >= 300) {
+      throw new Error("Telegram API request rejected.");
+    }
+    const result = JSON.parse(response.getContentText());
+    if (!result.ok) throw new Error("Telegram API request rejected.");
+    return result.result;
+  } catch (err) {
+    // Never return or log the URL, token, chat ID, API response or lead data.
+    throw new Error("Telegram API request failed. Check private script properties and bot status.");
+  }
+}
+
+/**
+ * Link an owner-controlled PRIVATE chat using a one-time secret.
+ * 1. Add TG_BOT_TOKEN and TG_SETUP_CODE in Script Properties.
+ * 2. In Telegram, open your bot and send /start YOUR_PRIVATE_SETUP_CODE.
+ * 3. Run linkTelegramChat in Apps Script. It never enables notifications.
+ */
+function linkTelegramChat() {
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty("TG_BOT_TOKEN");
+  const code = props.getProperty("TG_SETUP_CODE") || "";
+  if (!/^[A-Za-z0-9_-]{12,64}$/.test(code)) {
+    throw new Error("Set a unique random TG_SETUP_CODE of 12–64 letters, digits, dashes or underscores.");
+  }
+  const updates = telegramRequest_(token, "getUpdates", {limit: 100, timeout: 0, allowed_updates: ["message"]});
+  const ids = {};
+  updates.forEach(function (update) {
+    const msg = update.message;
+    if (msg && msg.chat && msg.chat.type === "private" &&
+        /^[1-9][0-9]*$/.test(String(msg.chat.id)) &&
+        String(msg.text || "").trim() === "/start " + code) {
+      ids[String(msg.chat.id)] = true;
+    }
+  });
+  const matches = Object.keys(ids);
+  if (matches.length !== 1) {
+    throw new Error("No unique private chat matched. Send the exact /start code to your NEW bot and try again.");
+  }
+  // Disable delivery while setting or replacing the destination.
+  props.setProperty("TG_ENABLED", "false");
+  props.setProperty("TG_CHAT_ID", matches[0]);
+  props.deleteProperty("TG_SETUP_CODE");
+  Logger.log("Private Telegram chat linked. Run testTelegramNotification, then enable TG_ENABLED only after confirming receipt.");
+}
+
+function telegramSendLead_(lead, isTest) {
+  const props = PropertiesService.getScriptProperties();
+  const token = props.getProperty("TG_BOT_TOKEN");
+  const chat = props.getProperty("TG_CHAT_ID") || "";
+  // Direct user chats use positive numeric IDs; exclude public channels/groups.
+  if (!/^[1-9][0-9]*$/.test(chat)) throw new Error("Private Telegram chat is not linked.");
+  function field(value, max) {
+    const clean = String(value || "Not provided").trim() || "Not provided";
+    // Bound all fields so the complete plain-text message remains within the
+    // Telegram sendMessage limit. Full original details remain in Google Sheets.
+    return clean.length > max ? clean.slice(0, max - 1) + "…" : clean;
+  }
+  const message = [
+    isTest ? "STARLING DISPATCH — TEST ONLY" : "STARLING DISPATCH — NEW CARRIER APPLICATION",
+    "",
+    "Company / contact: " + field(lead.companyName, 150),
+    "Phone: " + field(lead.phoneNumber, 45),
+    "Email: " + field(lead.emailAddress, 180),
+    "Equipment: " + field(lead.equipmentType, 100),
+    "MC/DOT, lanes and notes: " + field(lead.messageNotes, 2800),
+    "Submitted: " + field(lead.date, 80),
+    "",
+    isTest ? "Fictional example — no real carrier or application." :
+      "Saved in your lead sheet. Check the sheet for complete details if a field is shortened."
+  ].join("\n");
+  // Plain text prevents submitted text from being interpreted as markup.
+  telegramRequest_(token, "sendMessage", {
+    chat_id: chat,
+    text: message,
+    link_preview_options: {is_disabled: true}
+  });
+}
+
+/** Run manually before enabling, using fictional test data only. */
+function testTelegramNotification() {
+  telegramSendLead_({
+    date: Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Karachi", "MMM dd, yyyy hh:mm a z"),
+    companyName: "TEST Carrier (fictional)",
+    phoneNumber: "+1 202 555 0142",
+    emailAddress: "test@example.com",
+    equipmentType: "Dry Van (53')",
+    messageNotes: "TEST ONLY — MC/DOT and lane preferences; not an actual application."
+  }, true);
+  Logger.log("Test message accepted by Telegram. Check your own private bot conversation to confirm receipt.");
+}
+
+/** Runs after the lead is stored; never interrupts the email/Sheets workflow. */
+function sendLeadTelegramNotification(lead) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty("TG_ENABLED") !== "true") return;
+    if (!lead.companyName || lead.companyName === "N/A" ||
+        !/^[+()\d\s.-]{7,45}$/.test(String(lead.phoneNumber || "")) ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(lead.emailAddress || ""))) {
+      Logger.log("Telegram alert skipped: invalid required lead fields.");
+      return;
+    }
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(5000)) {
+      Logger.log("Telegram alert skipped: safeguard lock unavailable; check the lead sheet.");
+      return;
+    }
+    try {
+      const day = Utilities.formatDate(new Date(), "UTC", "yyyy-MM-dd");
+      const key = "TG_DAILY_COUNT";
+      const previous = (props.getProperty(key) || "").split(":");
+      const count = previous[0] === day ? Number(previous[1]) || 0 : 0;
+      const configured = Number(props.getProperty("TG_DAILY_LIMIT") || "50");
+      const limit = Number.isFinite(configured) ? Math.max(1, Math.min(200, Math.floor(configured))) : 50;
+      if (count >= limit) {
+        Logger.log("Telegram daily alert limit reached. Check email and the lead sheet for additional applications.");
+        return;
+      }
+      props.setProperty(key, day + ":" + (count + 1));
+    } finally {
+      lock.releaseLock();
+    }
+    telegramSendLead_(lead, false);
+    Logger.log("Telegram alert accepted. Lead is stored in Google Sheets.");
+  } catch (err) {
+    Logger.log("Telegram notification failed. Lead is retained in backup channels; check private setup.");
   }
 }
