@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="Starling Dispatch" />
 <meta property="og:title" content="Carrier Onboarding & Contact — Starling Dispatch" />
 <meta property="og:description" content="Apply for the 7-day Standard dispatch trial with Starling Dispatch. Reach our carrier onboarding team by phone, email, or direct application form." />
-<meta property="og:image" content="starling-dispatch-banner.svg" />
+<meta property="og:image" content="https://starlingdispatch.com/starling-dispatch-banner.svg" />
 <meta property="og:url" content="https://starlingdispatch.com/contact.html" />
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Carrier Onboarding & Contact — Starling Dispatch" />
 <meta name="twitter:description" content="Apply for the 7-day Standard dispatch trial with Starling Dispatch. Reach our carrier onboarding team by phone, email, or direct application form." />
-<meta name="twitter:image" content="starling-dispatch-banner.svg" />
+<meta name="twitter:image" content="https://starlingdispatch.com/starling-dispatch-banner.svg" />
 
 <!-- ContactPage Schema -->
 <script type="application/ld+json">
@@ -109,7 +109,7 @@
 </div>
 <div class="contact-detail-text">
 <h4>Dispatch Desk Hotline</h4>
-<p><a href="tel:+17438882266" style="color:var(--white);">+1 (743) 888-2266</a></p>
+<p><a href="tel:+17438882266" style="color:var(--white);">+1 (743) 888-2266</a></p><p><a href="https://wa.me/17438882266?text=Hi%20Starling%20Dispatch%21%20I%27d%20like%20to%20discuss%20dispatch%20services." target="_blank" rel="noopener noreferrer" class="equipment-link">Chat on WhatsApp →</a></p>
 </div>
 </div>
 
@@ -137,7 +137,7 @@
 
 <div class="contact-form-card reveal-scale">
 <h3>Carrier Application</h3>
-<p>Complete the form below to apply. Eligible carriers may request a seven-day Standard dispatch trial for one truck. Submission does not start the trial. Please do not include sensitive documents.</p>
+<p>Complete the form below to apply; no payment or sensitive documents are needed at this stage. Eligible carriers may request a seven-day Standard dispatch trial for one truck. Submission does not start the trial. Please do not include sensitive documents.</p>
 <form id="onboard-form" method="POST">
 
 <div class="form-row">
@@ -158,7 +158,8 @@
 </div>
 <div class="form-group">
 <label for="truck">Equipment Type</label>
-<select id="truck" name="truck" data-entry="entry.824233526">
+<select id="truck" name="truck" data-entry="entry.824233526" required>
+<option value="" disabled selected>Select your equipment</option>
 <option value="Dry Van (53')">Dry Van (53')</option>
 <option value="Reefer">Reefer</option>
 <option value="Flatbed / Step Deck">Flatbed / Step Deck</option>
@@ -166,6 +167,7 @@
 <option value="Box Truck (26')">Box Truck (26')</option>
 <option value="Hotshot (40')">Hotshot (40')</option>
 </select>
+<p class="fee-note form-rate-note" id="equipment-fee" aria-live="polite">Select equipment to see your Standard rate.</p>
 </div>
 </div>
 
@@ -175,7 +177,7 @@
 </div>
 
 <div class="form-group" style="margin-bottom: 16px;">
-  <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:13px; color:var(--gray-light); line-height:1.5;">
+  <label for="consent" style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:13px; color:var(--gray-light); line-height:1.5;">
     <input type="checkbox" id="consent" name="consent" required  />
     <span>I agree to Starling Dispatch's <a href="terms-of-service.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Terms of Service</a> and <a href="privacy-policy.html" target="_blank" style="color:var(--gold-light); text-decoration:underline;">Privacy Policy</a>, and consent to being contacted by phone and/or email regarding freight dispatch services. *</span>
   </label>
@@ -269,6 +271,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!form || !status || !submitBtn) return;
   var submitting = false;
+  var choices = {"dry-van":"Dry Van (53')","reefer":"Reefer","flatbed":"Flatbed / Step Deck","power-only":"Power Only","box-truck":"Box Truck (26')","hotshot":"Hotshot (40')"};
+  var rates = {"Dry Van (53')":5,"Reefer":5,"Flatbed / Step Deck":5,"Power Only":5,"Box Truck (26')":8,"Hotshot (40')":7};
+  var params = new URLSearchParams(window.location.search);
+  var truck = document.getElementById('truck');
+  var feeNote = document.getElementById('equipment-fee');
+  var key = params.get('equipment');
+  if (Object.prototype.hasOwnProperty.call(choices,key)) truck.value = choices[key];
+  var plan = params.get('plan');
+  var message = document.getElementById('message');
+  if (plan === 'dedicated') message.value = 'Interested in Dedicated dispatch (10%). ';
+  if (plan === 'fleet') message.value = 'Interested in custom fleet pricing. ';
+  function updateFeeNote() {
+    var rate = rates[truck.value];
+    feeNote.textContent = rate ? 'Standard: ' + rate + '% of gross load revenue after the eligible 7-day trial.' : 'Select equipment to see your Standard rate.';
+  }
+  truck.addEventListener('change', updateFeeNote);
+  form.addEventListener('reset', function () { setTimeout(updateFeeNote,0); });
+  updateFeeNote();
 
   function setLoading(loading) {
     if (!submitBtn) return;

@@ -130,60 +130,35 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ── 6. Calculator Engine — Illustrative assumptions ──
-  var spotMarketData = {
-    'dry-van':    { dat: 3.08, truckstop: 3.15, bestSource: 'Scenario B' },
-    'reefer':     { dat: 3.72, truckstop: 3.78, bestSource: 'Scenario B' },
-    'flatbed':    { dat: 3.96, truckstop: 3.90, bestSource: 'Scenario A' },
-    'step-deck':  { dat: 4.05, truckstop: 4.18, bestSource: 'Scenario B' },
-    'power-only': { dat: 2.85, truckstop: 2.80, bestSource: 'Scenario A' },
-    'box-truck':  { dat: 2.68, truckstop: 2.62, bestSource: 'Scenario A' },
-    'hotshot':    { dat: 3.52, truckstop: 3.58, bestSource: 'Scenario B' }
-  };
-
-  var activeRateSource = 'highest';
+  // ── 6. Standard dispatch fee calculator ──
+  var standardRates = { 'dry-van':5, 'reefer':5, 'flatbed':5, 'power-only':5, 'box-truck':8, 'hotshot':7 };
   var calcTruck = document.getElementById('calc-truck');
-  var calcMiles = document.getElementById('calc-miles');
-  var calcMilesVal = document.getElementById('calc-miles-val');
-  var calcGross = document.getElementById('calc-gross');
+  var calcRevenue = document.getElementById('calc-revenue');
+  var calcRate = document.getElementById('calc-rate');
+  var calcFee = document.getElementById('calc-fee');
   var calcNet = document.getElementById('calc-net');
-  var calcSourceBtns = document.querySelectorAll('.calc-source-btn');
-
-  function getEffectiveRPM(key) {
-    var d = spotMarketData[key] || spotMarketData['dry-van'];
-    if (activeRateSource === 'dat') return d.dat;
-    if (activeRateSource === 'truckstop') return d.truckstop;
-    return Math.max(d.dat, d.truckstop);
-  }
-
+  var calcApply = document.getElementById('calc-apply');
+  var currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
   function updateCalculator() {
-    if (!calcTruck || !calcMiles || !calcGross || !calcNet) return;
-    var truckType = calcTruck.value || 'dry-van';
-    var miles = parseInt(calcMiles.value, 10) || 2500;
-    var rpm = getEffectiveRPM(truckType);
-    if (calcMilesVal) calcMilesVal.textContent = miles.toLocaleString() + ' miles';
-    var grossWeekly = Math.round(miles * rpm);
-    var fee = Math.round(grossWeekly * 0.06);
-    var netWeekly = grossWeekly - fee;
-    var dataObj = spotMarketData[truckType] || spotMarketData['dry-van'];
-    calcGross.textContent = '$' + grossWeekly.toLocaleString();
-    calcNet.textContent = '$' + netWeekly.toLocaleString() + '/wk after 6% Standard fee, before expenses (assumed $' + rpm.toFixed(2) + '/mi)';
+    if (!calcTruck || !calcRevenue || !calcFee || !calcNet || !calcRate) return;
+    var equipment = calcTruck.value;
+    var rate = standardRates[equipment];
+    var gross = calcRevenue.valueAsNumber;
+    calcRate.textContent = '· ' + rate + '%';
+    if (calcApply) calcApply.href = 'contact.html?equipment=' + encodeURIComponent(equipment) + '#onboard-form';
+    if (!Number.isFinite(gross) || gross < 0 || gross > 10000000 || !Number.isFinite(rate)) {
+      calcFee.textContent = '—';
+      calcNet.textContent = 'Enter valid gross revenue to calculate your fee.';
+      return;
+    }
+    var cents = Math.round(gross * 100);
+    var feeCents = Math.round(cents * rate / 100);
+    calcFee.textContent = currency.format(feeCents / 100);
+    calcNet.textContent = currency.format((cents - feeCents) / 100) + ' remaining before operating expenses';
   }
-
-  if (calcSourceBtns.length > 0) {
-    calcSourceBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        calcSourceBtns.forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        activeRateSource = btn.getAttribute('data-source') || 'highest';
-        updateCalculator();
-      });
-    });
-  }
-
-  if (calcTruck && calcMiles) {
-    calcTruck.addEventListener('change', updateCalculator);
-    calcMiles.addEventListener('input', updateCalculator);
+  if (calcTruck && calcRevenue) {
+    calcTruck.addEventListener('change',updateCalculator);
+    calcRevenue.addEventListener('input',updateCalculator);
     updateCalculator();
   }
 

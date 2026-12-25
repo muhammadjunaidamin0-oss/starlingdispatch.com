@@ -19,19 +19,7 @@
       delay: 8000,          // ms before exit-intent activates
       cookieKey: 'sd_exit_dismissed',
       cookieDays: 3
-    },
-    toasts: [
-      { name: 'Marcus T.',   location: 'TX',  equipment: 'Dry Van',  action: 'just started his free trial' },
-      { name: 'Darius K.',   location: 'GA',  equipment: 'Reefer',   action: 'booked his first load today' },
-      { name: 'Jason R.',    location: 'OH',  equipment: 'Flatbed',  action: 'joined Starling Dispatch' },
-      { name: 'Carlos M.',   location: 'FL',  equipment: 'Hotshot',  action: 'just activated his free trial' },
-      { name: 'Andre W.',    location: 'NC',  equipment: 'Power Only', action: 'got his first load in 2 hours' },
-      { name: 'Tyrone B.',   location: 'TN',  equipment: 'Box Truck', action: 'started his free trial' },
-      { name: 'Rodrigo S.',  location: 'TX',  equipment: 'Reefer',   action: 'joined as a new carrier' },
-      { name: 'Mike D.',     location: 'IL',  equipment: 'Dry Van',  action: 'booked 3 loads this week' },
-    ],
-    toastInterval: 28000,   // ms between toast notifications
-    toastDelay:   15000     // ms before first toast appears
+    }
   };
 
   /* ─────────────────────────────────────────────
@@ -403,7 +391,7 @@
         <a href="contact.html" class="sd-exit-btn-primary" id="sd-exit-cta">
           Apply for My 7-Day Trial
         </a>
-        <button class="sd-exit-dismiss" id="sd-exit-no">No thanks, I'll keep hunting loads myself</button>
+        <button class="sd-exit-dismiss" id="sd-exit-no">Not now</button>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -459,67 +447,6 @@
   /* ─────────────────────────────────────────────
      3. SOCIAL PROOF TOASTS
   ───────────────────────────────────────────── */
-  function initToasts() {
-    var container = document.createElement('div');
-    container.id = 'sd-toast-container';
-    document.body.appendChild(container);
-
-    var toasts = CONFIG.toasts.slice();
-    // Shuffle
-    for (var i = toasts.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var tmp = toasts[i]; toasts[i] = toasts[j]; toasts[j] = tmp;
-    }
-
-    var index = 0;
-
-    function timeAgo() {
-      var minutes = [2, 5, 8, 12, 17, 23, 31, 44];
-      var m = minutes[Math.floor(Math.random() * minutes.length)];
-      return m + 'm ago';
-    }
-
-    function showToast() {
-      var data = toasts[index % toasts.length];
-      index++;
-
-      var toast = document.createElement('div');
-      toast.className = 'sd-toast';
-      toast.innerHTML = `
-        <div class="sd-toast-avatar">${data.name.charAt(0)}</div>
-        <div class="sd-toast-body">
-          <div class="sd-toast-name">${data.name}. — ${data.location}</div>
-          <div class="sd-toast-action"><strong>${data.action}</strong></div>
-          <div class="sd-toast-equip">${data.equipment} Operator</div>
-        </div>
-        <div class="sd-toast-time">${timeAgo()}</div>
-      `;
-
-      container.appendChild(toast);
-
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          toast.classList.add('show');
-        });
-      });
-
-      // Auto-hide after 5s
-      setTimeout(function () {
-        toast.classList.remove('show');
-        toast.classList.add('hide');
-        setTimeout(function () {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 500);
-      }, 5000);
-    }
-
-    // Start toasts after delay, then repeat
-    setTimeout(function () {
-      showToast();
-      setInterval(showToast, CONFIG.toastInterval);
-    }, CONFIG.toastDelay);
-  }
-
   /* ─────────────────────────────────────────────
      4. UTM SOURCE TRACKING (saves to sessionStorage)
   ───────────────────────────────────────────── */
@@ -540,7 +467,7 @@
   ───────────────────────────────────────────── */
   function init() {
     initWhatsApp();
-    initExitPopup();
+    if (!document.getElementById('onboard-form')) initExitPopup();
     // Customer activity notifications disabled until real, authorized activity exists.
     trackUTM();
   }
