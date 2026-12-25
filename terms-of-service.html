@@ -47,6 +47,10 @@
   .legal-card a:hover { color: var(--gold); }
   .legal-card .legal-divider { border: none; border-top: 1px solid rgba(212,160,23,0.12); margin: 32px 0; }
   .legal-last-updated { display: inline-block; background: var(--gold-subtle); border: 1px solid rgba(212,160,23,0.2); border-radius: var(--radius-full); padding: 6px 16px; font-size: 12px; color: var(--gold-light); font-weight: 600; letter-spacing: .04em; margin-bottom: 32px; }
+  .legal-review-notice { margin: 0 0 30px; padding: 20px 22px; background: rgba(212,160,23,0.09); border: 1px solid rgba(212,160,23,0.38); border-left: 4px solid var(--gold); border-radius: 10px; }
+  .legal-review-notice h2 { color: var(--gold-light); margin: 0 0 8px; font-size: 18px; letter-spacing: .02em; }
+  .legal-review-notice p { margin: 0; }
+  .legal-review-note { padding: 12px 15px; border-left: 3px solid var(--gold); background: rgba(212,160,23,0.07); }
   @media (max-width: 640px) {
     .legal-card { padding: 32px 22px; }
     .legal-page { padding: 90px 0 60px; }
@@ -90,6 +94,11 @@
 
   <div class="legal-card">
     <span class="legal-last-updated">Last Updated: December 26, 2026</span>
+
+    <aside class="legal-review-notice" aria-labelledby="legal-review-heading">
+      <h2 id="legal-review-heading">Legal Review Pending</h2>
+      <p>Starling Dispatch operates from Punjab, Pakistan, serving U.S. carriers remotely. These website terms are pending legal review for cross-border operations, particularly the governing-law and dispute-resolution provisions in Section 9. This notice is not a representation that the terms have been approved by legal counsel. Please review your written dispatch agreement before starting service and seek independent legal advice if needed. Existing signed agreements are not amended by this notice.</p>
+    </aside>
 
     <h2>1. Agreement to Terms</h2>
     <p>By accessing our website at <strong>starlingdispatch.com</strong>, submitting a carrier application, or using any of our dispatch services, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, you may not use our services.</p>
@@ -177,6 +186,7 @@
     <hr class="legal-divider" />
 
     <h2>9. Governing Law & Disputes</h2>
+    <p class="legal-review-note"><strong>Pending legal review:</strong> The following North Carolina governing-law and arbitration provision has been retained unchanged pending review by qualified legal counsel. It does not indicate that Starling Dispatch has an office or operations in North Carolina.</p>
     <p>These Terms of Service shall be governed by and construed in accordance with the laws of the State of North Carolina, United States. Any disputes arising from these terms shall first be attempted to be resolved through good-faith negotiation. If unresolved, disputes shall be subject to binding arbitration in North Carolina under the rules of the American Arbitration Association.</p>
 
     <hr class="legal-divider" />
