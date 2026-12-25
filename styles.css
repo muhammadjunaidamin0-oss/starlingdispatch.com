@@ -604,3 +604,17 @@ footer{background:rgba(3,11,20,0.80);backdrop-filter:blur(18px);-webkit-backdrop
 /* Application screen already contains conversion controls. */
 body:has(#onboard-form) .sticky-cta{display:none;}
 body:has(#onboard-form) #sd-wa-btn{bottom:20px;right:18px;}
+
+/* Keep the principal offer and equipment rates closer to the top of the viewport. */
+.hero-content h1{font-size:clamp(36px,4.15vw,64px);line-height:1.06;letter-spacing:-.025em;}
+.hero-content .hero-eyebrow{margin-bottom:15px;}
+.hero-content .hero-actions{margin-bottom:24px;}
+.rate-page-hero{padding:118px 0 30px;}
+.rate-page-hero h1{font-size:clamp(36px,4.2vw,58px);margin-bottom:12px;}
+.rate-page-hero .hero-actions{margin-bottom:0;}
+.rate-page-hero .lead{margin-bottom:18px;}
+.rate-page-hero + .equipment-pricing{padding-top:30px;}
+.rate-page-hero + .equipment-pricing .section-title{font-size:clamp(26px,3.1vw,42px);line-height:1.12;}
+.rate-page-hero + .equipment-pricing .rate-options{margin-top:20px;}
+.rate-page-hero .rates-at-a-glance{font-weight:700;color:var(--gold-light);font-size:clamp(16px,2vw,20px);margin:0 0 10px;}
+@media(max-width:800px){.hero-content h1{font-size:clamp(32px,8.6vw,49px);}.rate-page-hero{padding:110px 0 24px;}.rate-page-hero .rates-at-a-glance{font-size:16px;}.rate-page-hero + .equipment-pricing{padding-top:24px;}}
