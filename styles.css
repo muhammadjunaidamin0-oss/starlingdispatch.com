@@ -216,7 +216,7 @@ nav ul li a:hover::after,nav ul li a.active::after{transform:scaleX(1);}
 .fleet-card:hover{transform:translateY(-8px);border-color:rgba(212,160,23,.40);box-shadow:0 24px 60px rgba(0,0,0,.60),0 0 0 1px rgba(212,160,23,.10);}
 .fleet-card:hover::before{background:linear-gradient(0deg,rgba(3,11,20,.88) 0%,rgba(3,11,20,.22) 55%,rgba(3,11,20,.04) 100%);}
 .fleet-card-body{position:relative;z-index:1;padding:28px;}
-.fleet-icon-wrap{width:48px;height:48px;border-radius:var(--radius-sm);background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.25);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--gold-light);transition:background var(--t-fast),transform var(--t-base);}
+.fleet-icon-wrap{width:86px;height:50px;border-radius:var(--radius-sm);background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.25);display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--gold-light);transition:background var(--t-fast),transform var(--t-base);}
 .fleet-card:hover .fleet-icon-wrap{background:rgba(212,160,23,.22);transform:scale(1.08);}
 .fleet-card h3{font-family:var(--font-display);font-size:24px;font-weight:800;letter-spacing:.01em;margin-bottom:8px;}
 .fleet-rpm-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--emerald);margin-bottom:14px;}
@@ -626,3 +626,6 @@ body:has(#onboard-form) #sd-wa-btn{bottom:20px;right:18px;}
 .standard-rate-options .rate-number{font-size:clamp(38px,4vw,54px);}
 @media(max-width:1100px){.standard-rate-options{grid-template-columns:repeat(2,minmax(0,1fr));}.standard-rate-options .rate-option h3{min-height:auto;}}
 @media(max-width:600px){.standard-rate-options{grid-template-columns:1fr;}.standard-rate-options .rate-option{padding:22px;}}
+
+/* Equipment-specific gold side-profile pictograms */
+.equipment-pictogram{display:block;flex-shrink:0;width:72px;height:38px;}
