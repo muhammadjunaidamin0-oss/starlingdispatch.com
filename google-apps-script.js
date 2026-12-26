@@ -7,7 +7,7 @@
  * 1. Open Google Sheets (https://sheets.new) and name it "Starling Dispatch Leads"
  * 2. In the menu, go to: Extensions > Apps Script
  * 3. Delete any existing code in Code.gs and PASTE ALL OF THIS CODE
- * 4. Verify your notification email below in CONFIG.NOTIFICATION_EMAIL
+ * 4. Set LEAD_NOTIFICATION_EMAIL and LEAD_SPREADSHEET_ID in private Script Properties. Do not commit personal accounts, sheet identifiers or tokens.
  * 5. Click "Deploy" (top right) > "New deployment"
  * 6. Select type: "Web app"
  * 7. Set:
@@ -20,8 +20,8 @@
 
 // ── CONFIGURATION SETTINGS ──
 const CONFIG = {
-  // Primary email where you want to receive instant lead notifications
-  NOTIFICATION_EMAIL: "support@starlingdispatch.com",
+  // Private destination; supply LEAD_NOTIFICATION_EMAIL in Apps Script Properties.
+  NOTIFICATION_EMAIL: PropertiesService.getScriptProperties().getProperty("LEAD_NOTIFICATION_EMAIL") || "",
 
   // Optional: Add secondary email(s) separated by commas
   CC_EMAILS: "",
@@ -30,12 +30,12 @@ const CONFIG = {
   SHEET_NAME: "Leads",
 
   // ─────────────────────────────────────────────────────────────────────────
-  // SPREADSHEET_ID: Open your Google Sheet, look at the URL:
+  // LEAD_SPREADSHEET_ID: Open your Google Sheet, look at the URL:
   // https://docs.google.com/spreadsheets/d/  <<<THIS_PART>>>  /edit
-  // Copy that ID and paste it below (between the quotes).
-  // This is REQUIRED for the script to write rows when running as a Web App.
+  // Set that ID in private Apps Script Properties, not in public GitHub.
+  // Required for standalone web app deployments.
   // ─────────────────────────────────────────────────────────────────────────
-  SPREADSHEET_ID: "1SRWm2OSpwRlKjWG8slMn2V0fU-iakJmtud_iu_PHtTI",  // Starling Dispatch Leads Sheet
+  SPREADSHEET_ID: PropertiesService.getScriptProperties().getProperty("LEAD_SPREADSHEET_ID") || "", // Private lead spreadsheet
 
   // Company Branding for Email Notifications
   COMPANY_NAME: "Starling Dispatch",
@@ -80,20 +80,44 @@ function doPost(e) {
     const emailAddress = data.email || data.email_address || data['entry.1623815691'] || "N/A";
     const equipmentType = data.truck || data.equipment || data.equipment_type || data['entry.824233526'] || "Not Specified";
     const messageNotes = data.message || data.notes || data.mc_dot || data['entry.1538572422'] || "None provided";
+    // Reject incomplete, malformed or excessive public submissions before storing or notifying.
+    if (companyName === "N/A" || !String(companyName).trim() || String(companyName).length > 180 ||
+        !/^[+()\d\s.\-]{7,45}$/.test(String(phoneNumber)) || String(phoneNumber).replace(/\D/g, "").length < 7 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(emailAddress)) || String(emailAddress).length > 254 ||
+        !["Dry Van (53')","Reefer","Flatbed / Step Deck","Power Only","Box Truck (26')","Hotshot (40')"].includes(String(equipmentType)) ||
+        String(messageNotes).length > 6000) {
+      return ContentService.createTextOutput(JSON.stringify({status:"error",message:"Please provide valid contact details and equipment."})).setMimeType(ContentService.MimeType.JSON);
+    }
+    const requestId = String(data.request_id || "");
+    if (requestId && !validReceiptId_(requestId)) return leadJson_({status:"error", message:"Invalid submission reference."});
     const timestamp = new Date();
-    const formattedDate = Utilities.formatDate(timestamp, Session.getScriptTimeZone() || "America/New_York", "MMM dd, yyyy hh:mm a z");
+    const formattedDate = Utilities.formatDate(timestamp, "Asia/Karachi", "MMM dd, yyyy hh:mm a z");
 
     // 1. Record Lead into Google Sheet
-    const sheet = getOrCreateLeadsSheet();
-    sheet.appendRow([
-      formattedDate,
-      companyName,
-      phoneNumber,
-      emailAddress,
-      equipmentType,
-      messageNotes,
-      "New Lead" // Status column for your dispatch team
-    ]);
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sheet = getOrCreateLeadsSheet();
+      if (requestId) {
+        const header = sheet.getRange(1,8);
+        if (!header.getValue()) header.setValue("Submission ID");
+        if (header.getValue() !== "Submission ID") throw new Error("Receipt column is unavailable.");
+        if (receiptExists_(sheet,requestId)) return leadJson_({status:"success"});
+      }
+      sheet.appendRow([
+        formattedDate,
+        sheetSafeText_(companyName),
+        sheetSafeText_(phoneNumber),
+        sheetSafeText_(emailAddress),
+        sheetSafeText_(equipmentType),
+        sheetSafeText_(messageNotes),
+        "New Lead",
+        requestId
+      ]);
+      SpreadsheetApp.flush();
+    } finally {
+      lock.releaseLock();
+    }
 
     // 2. Notify the owner after saving the lead. Each channel is independent.
     const lead = {
@@ -121,11 +145,11 @@ function doPost(e) {
     ).setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {
-    Logger.log("Error processing lead: " + error.toString());
+    Logger.log("Failed to process carrier application.");
     return ContentService.createTextOutput(
       JSON.stringify({
         status: "error",
-        message: error.toString()
+        message: "Unable to save carrier application."
       })
     ).setMimeType(ContentService.MimeType.JSON);
   }
@@ -134,13 +158,26 @@ function doPost(e) {
 /**
  * Handle GET request (Used for checking if the script URL is active)
  */
+function validReceiptId_(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ""));
+}
+function leadJson_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+function receiptExists_(sheet,id) {
+  if (!validReceiptId_(id) || sheet.getLastRow() < 2 || sheet.getRange(1,8).getValue() !== "Submission ID") return false;
+  return !!sheet.getRange(2,8,sheet.getLastRow()-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+}
 function doGet(e) {
-  return ContentService.createTextOutput(
-    JSON.stringify({
-      status: "online",
-      message: "Starling Dispatch Lead Webhook is active and running."
-    })
-  ).setMimeType(ContentService.MimeType.JSON);
+  const id = e && e.parameter && e.parameter.receipt;
+  if (!id) return leadJson_({status:"online",message:"Starling Dispatch Lead Webhook is active and running."});
+  // A public receipt contains only an unguessable reference and saved/pending status, never applicant data.
+  if (!validReceiptId_(id)) return leadJson_({status:"error"});
+  let saved = false;
+  try { saved = receiptExists_(getSpreadsheet().getSheetByName(CONFIG.SHEET_NAME),id); } catch (_) {}
+  // Use a fixed callback, not caller-provided source code.
+  return ContentService.createTextOutput("starlingReceiptCallback(" + JSON.stringify({id:id,status:saved?"success":"pending"}) + ");")
+    .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
 /**
@@ -572,4 +609,17 @@ function sendLeadTelegramNotification(lead) {
   } catch (err) {
     Logger.log("Telegram notification failed. Lead is retained in backup channels; check private setup.");
   }
+}
+/** Preserve applicant text as literal values, including leading phone-number plus signs. */
+function sheetSafeText_(value) {
+  const text = String(value == null ? "" : value);
+  return /^[=+\-@]/.test(text.trimStart()) ? "'" + text : text;
+}
+
+/** Verify that the private destination is the expected lead sheet before deployment. */
+function verifyLeadSheet() {
+  const sheet = getSpreadsheet().getSheetByName(CONFIG.SHEET_NAME);
+  const expected = ["Submission Date / Time", "Company / Contact Name", "Phone Number", "Email Address", "Equipment Type", "MC/DOT & Operating Lanes / Notes", "Status"];
+  if (!sheet || JSON.stringify(sheet.getRange(1,1,1,7).getValues()[0]) !== JSON.stringify(expected)) throw new Error("Lead sheet headers do not match the expected configuration.");
+  Logger.log("Lead sheet is accessible and all seven headers match.");
 }
