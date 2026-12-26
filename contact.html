@@ -275,6 +275,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (!form || !status || !submitBtn) return;
   var submitting = false;
+  var pendingSubmission = null;
+  // Use a random, non-personal reference to confirm the saved row and safely retry.
+  function submissionId() {
+    if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    var bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    var hex = Array.from(bytes, function (b) { return b.toString(16).padStart(2,'0'); }).join('');
+    return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+  }
+  function pause(ms) { return new Promise(function (resolve) { setTimeout(resolve,ms); }); }
+  function checkSaved(id) {
+    return new Promise(function (resolve) {
+      var tag = document.createElement('script'), settled = false;
+      var timer = setTimeout(function () { finish(false); },6000);
+      function finish(saved) {
+        if (settled) return;
+        settled = true; clearTimeout(timer); tag.remove();
+        if (window.starlingReceiptCallback === callback) window.starlingReceiptCallback = function () {};
+        resolve(saved);
+      }
+      function callback(receipt) {
+        if (receipt && receipt.id === id) finish(receipt.status === 'success');
+      }
+      window.starlingReceiptCallback = callback;
+      tag.onerror = function () { finish(false); };
+      tag.onload = function () { if (!settled) finish(false); };
+      tag.referrerPolicy = 'no-referrer';
+      tag.src = GOOGLE_SCRIPT_URL + '?receipt=' + encodeURIComponent(id) + '&t=' + Date.now();
+      document.head.appendChild(tag);
+    });
+  }
   var choices = {"dry-van":"Dry Van (53')","reefer":"Reefer","flatbed":"Flatbed / Step Deck","power-only":"Power Only","box-truck":"Box Truck (26')","hotshot":"Hotshot (40')"};
   var rates = {"Dry Van (53')":6,"Reefer":6,"Flatbed / Step Deck":7,"Power Only":6,"Box Truck (26')":9,"Hotshot (40')":8};
   var params = new URLSearchParams(window.location.search);
@@ -315,6 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
     status.style.display = 'block';
     status.className = 'form-status success';
     status.innerHTML = '<strong>✅ Application Received!</strong><br>Thank you for choosing Starling Dispatch. We will review your details and follow up to discuss service availability.';
+    pendingSubmission = null;
     form.reset();
   }
 
@@ -348,31 +381,39 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
+    var signature = JSON.stringify(payload);
+    if (!pendingSubmission || pendingSubmission.signature !== signature) {
+      pendingSubmission = {signature: signature, id: submissionId()};
+    }
+    payload.request_id = pendingSubmission.id;
     submitting = true;
     setLoading(true);
     var controller = new AbortController();
-    var timeout = setTimeout(function () { controller.abort(); }, 25000);
+    var deadline = Date.now() + 35000;
 
     try {
-      // A simple CORS POST lets us read the Apps Script receipt without preflight.
-      var response = await fetch(GOOGLE_SCRIPT_URL, {
+      // Send once. The cross-origin write can succeed without a readable response.
+      fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
-        mode: 'cors',
+        mode: 'no-cors',
         credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         signal: controller.signal
-      });
-      if (!response.ok) throw new Error('Unexpected HTTP status');
-      var receipt = await response.json();
-      if (!receipt || receipt.status !== 'success') throw new Error('Missing save confirmation');
-      showSuccess();
+      }).catch(function () {});
+      // Confirm the durable row separately; only a matching receipt counts as success.
+      await pause(1000);
+      while (Date.now() < deadline) {
+        if (await checkSaved(payload.request_id)) { showSuccess(); return; }
+        await pause(2000);
+      }
+      showError('We couldn’t confirm your application yet. Your entries are still here. You may retry using the same details without creating a duplicate, or contact us to check.');
     } catch (_) {
-      // The request may have reached Google. Do not resubmit it automatically.
-      showError('We couldn’t confirm that your application was received. Your entries are still here. Please contact us to check before submitting again.');
+      showError('We couldn’t confirm your application yet. Your entries are still here. Please contact us or retry using the same details.');
     } finally {
-      clearTimeout(timeout);
+      controller.abort();
       submitting = false;
+      setLoading(false);
     }
   });
   submitBtn.disabled = false;
