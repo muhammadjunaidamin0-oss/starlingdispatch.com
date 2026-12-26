@@ -1,0 +1,33 @@
+/* Starling Dispatch: free, local-only load profitability tool. */
+.load-profit-section{padding:clamp(38px,6vw,78px) 0;scroll-margin-top:108px;background:rgba(3,11,20,.65)}
+.load-profit-card{max-width:1100px;margin:0 auto;padding:clamp(22px,4vw,42px);border:1px solid rgba(240,192,64,.3);border-radius:var(--radius-xl);background:linear-gradient(145deg,#10243b 0%,#081727 60%,#07111e 100%);box-shadow:0 18px 54px rgba(0,0,0,.3)}
+.load-profit-kicker{display:block;color:var(--gold-light);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.load-profit-card h2{font-family:var(--font-display);font-weight:800;font-size:clamp(23px,3.5vw,36px);line-height:1.2;letter-spacing:-.025em;color:var(--white);margin:0 0 10px}
+.load-profit-intro{color:var(--gray-light);font-size:16px;line-height:1.6;max-width:760px}
+.load-profit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(20px,4vw,40px);margin-top:28px}
+.load-profit-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.load-profit-field{min-width:0}
+.load-profit-field label{display:block;font:600 14px/1.45 var(--font-body);color:var(--gray-light);margin-bottom:7px}
+.load-profit-field input{display:block;width:100%;min-height:49px;padding:12px 14px;font:600 18px/1.25 var(--font-body);font-variant-numeric:tabular-nums;background:#07111e;color:var(--white);border:1px solid rgba(201,209,220,.26);border-radius:10px}
+.load-profit-field input:focus-visible,.load-profit-reset:focus-visible,.load-profit-link:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+.load-profit-field input[aria-invalid="true"]{border-color:#ffad9c}
+.load-profit-hint{font-size:13px;line-height:1.55;color:var(--gray-light);margin-top:14px}
+.load-profit-reset{display:inline-block;margin-top:17px;border:1px solid rgba(240,192,64,.48);border-radius:8px;padding:10px 15px;min-height:44px;background:transparent;color:var(--gold-light);font:600 14px var(--font-body);cursor:pointer}
+.load-profit-reset:hover{background:rgba(240,192,64,.09)}
+.load-profit-results{display:grid;gap:10px;min-width:0}
+.load-profit-primary{padding:20px;background:linear-gradient(120deg,rgba(212,160,23,.13),rgba(212,160,23,.03));border:1px solid rgba(240,192,64,.34);border-radius:14px}
+.load-profit-primary.is-loss{background:rgba(255,110,90,.09);border-color:rgba(255,173,156,.5)}
+.load-profit-results dt{color:var(--gray-light);font-size:13px;line-height:1.4}
+.load-profit-results dd{font-family:var(--font-display);font-weight:800;color:var(--gold-light);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.load-profit-primary dd{font-size:clamp(29px,4vw,43px);line-height:1.22;margin-top:5px}
+.load-profit-primary.is-loss dd,.load-profit-metric.is-loss dd{color:#ffad9c}
+.load-profit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.load-profit-metric{padding:14px;background:rgba(255,255,255,.045);border:1px solid rgba(201,209,220,.10);border-radius:12px;min-width:0}
+.load-profit-metric dd{font-size:clamp(18px,2.3vw,24px);line-height:1.25;margin-top:6px}
+.load-profit-status{color:#ffcfbb;font-size:13px;line-height:1.5;margin-top:4px}
+.load-profit-status:empty{display:none}
+.load-profit-disclaimer{border-top:1px solid rgba(201,209,220,.14);padding-top:18px;margin-top:25px;color:var(--gray-light);font-size:13px;line-height:1.6}
+.load-profit-link{display:inline-block;color:var(--gold-light);font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+.load-profit-link:hover{color:var(--white)}
+@media(max-width:760px){.load-profit-grid{grid-template-columns:1fr}.load-profit-card{border-radius:18px}.load-profit-field input{font-size:16px}}
+@media(max-width:380px){.load-profit-fields{grid-template-columns:1fr}.load-profit-metrics{gap:8px}.load-profit-metric{padding:11px}}
