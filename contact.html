@@ -147,18 +147,18 @@
 <div class="form-row">
 <div class="form-group">
 <label for="name">Company Name / Contact</label>
-<input type="text" id="name" name="name" data-entry="entry.1884550941" required placeholder="e.g. Starling Logistics LLC" />
+<input type="text" id="name" name="name" autocomplete="organization" maxlength="180" data-entry="entry.1884550941" required placeholder="e.g. Starling Logistics LLC" />
 </div>
 <div class="form-group">
 <label for="phone">Phone Number</label>
-<input type="tel" id="phone" name="phone" data-entry="entry.441313333" required placeholder="(555) 555-5555" />
+<input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="45" data-entry="entry.441313333" required placeholder="(555) 555-5555" />
 </div>
 </div>
 
 <div class="form-row">
 <div class="form-group">
 <label for="email">Email Address</label>
-<input type="email" id="email" name="email" data-entry="entry.1623815691" required placeholder="dispatch@yourfirm.com" />
+<input type="email" id="email" name="email" autocomplete="email" maxlength="254" data-entry="entry.1623815691" required placeholder="dispatch@yourfirm.com" />
 </div>
 <div class="form-group">
 <label for="truck">Equipment Type</label>
@@ -177,7 +177,7 @@
 
 <div class="form-group">
 <label for="message">MC / DOT Number & Preferred Operating Lanes</label>
-<textarea id="message" name="message" data-entry="entry.1538572422" rows="3" placeholder="MC/DOT, truck count, authority status, preferred lanes and dispatch needs..."></textarea>
+<textarea id="message" name="message" maxlength="6000" data-entry="entry.1538572422" rows="3" placeholder="MC/DOT, truck count, authority status, preferred lanes and dispatch needs..."></textarea>
 </div>
 
 <div class="form-group" style="margin-bottom: 16px;">
@@ -193,7 +193,7 @@
 <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
 </form>
 
-<noscript>Please enable JavaScript to submit this form, or contact <a href="mailto:support@starlingdispatch.com">support@starlingdispatch.com</a>.</noscript>
+<noscript>Please enable JavaScript to submit this form, or call our dispatch desk at <a href="tel:+17438882266">+1 (743) 888-2266</a>.</noscript>
 </div>
 </div>
 </div>
@@ -266,7 +266,7 @@
 <script src="growth.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjPPPnQep2kkCFQVDy8zt4v56pc12KyWxsqHscznrzbBGHxptoPzLpciQeCqUtvo76/exec";
+  var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx6g0cc-HEEpihbSpVaUro6hKUuN_5Wa9HR5MawM0aZTILO4fcfGNNXV0reLskW_qEyQ/exec";
 
   var form = document.getElementById('onboard-form');
   var status = document.getElementById('form-status');
@@ -322,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setLoading(false);
     status.style.display = 'block';
     status.className = 'form-status error';
-    status.innerHTML = '<strong>⚠️ Submission Notice:</strong> ' + (msg || 'Unable to connect.') + '<br>Please call our dispatch desk directly at <a href="tel:+17438882266" style="color:var(--white); font-weight:700; text-decoration:underline;">+1 (743) 888-2266</a> or email <a href="mailto:support@starlingdispatch.com" style="color:var(--white); font-weight:700; text-decoration:underline;">support@starlingdispatch.com</a>.';
+    status.innerHTML = '<strong>⚠️ Submission Notice:</strong> ' + (msg || 'Unable to connect.') + '<br>Please call our dispatch desk directly at <a href="tel:+17438882266" style="color:var(--white); font-weight:700; text-decoration:underline;">+1 (743) 888-2266</a> or <a href="https://wa.me/17438882266" target="_blank" rel="noopener" style="color:var(--white); font-weight:700; text-decoration:underline;">chat with our dispatch desk</a>.';
   }
 
   form.addEventListener('submit', async function (event) {
@@ -335,11 +335,16 @@ document.addEventListener('DOMContentLoaded', function () {
       email: document.getElementById('email').value.trim(),
       truck: document.getElementById('truck').value,
       message: document.getElementById('message').value.trim(),
+      consent: document.getElementById('consent').checked,
       source: 'Website Carrier Onboarding Form'
     };
 
-    if (!payload.name || !payload.phone || !payload.email) {
-      showError('Please fill in the company name, phone number and email address.');
+    if (!payload.name || !payload.phone || !payload.email || !payload.truck || !payload.consent) {
+      showError('Please complete all required fields and accept the terms.');
+      return;
+    }
+    if (!/^[+()\d\s.\-]{7,45}$/.test(payload.phone) || payload.phone.replace(/\D/g, '').length < 7) {
+      showError('Please enter a valid phone number, including the area code.');
       return;
     }
 
