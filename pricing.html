@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css?v=20261226-equipment" />
+<link rel="stylesheet" href="load-calculator.css?v=1" />
 </head>
 <body>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -60,6 +61,7 @@
 <p class="rates-at-a-glance">6% dry van, reefer &amp; power only · 7% flatbed &amp; step deck · 8% hotshot · 9% box truck</p>
 <p class="lead">No setup fee, no weekly retainer, and you approve every load.</p>
 <div class="hero-actions"><a href="contact.html#onboard-form" class="btn btn-primary">Apply for the 7-day trial</a><a href="#standard-pricing" class="btn btn-secondary">See equipment rates</a></div>
+<a href="#load-profit-calculator" class="load-profit-link">Use our free load profitability calculator →</a>
 </div></section>
 <section class="equipment-pricing" id="standard-pricing"><div class="container">
     <div class="services-header"><h2 class="section-title">STANDARD <span>DISPATCH RATES</span></h2><p>One clear dispatch fee based on equipment and the work involved in finding suitable freight. Applicable to new paid Standard agreements.</p></div>
@@ -118,6 +120,59 @@
   <a href="contact.html?equipment=dry-van#onboard-form" id="calc-apply" class="btn btn-primary" style="width:100%;margin-top:16px;">Apply for the 7-day trial</a>
   <noscript><p class="fee-note">Enable JavaScript to recalculate, or contact us for a quote.</p></noscript>
 </div></div></div></section>
+<!-- FREE LOAD PROFITABILITY CALCULATOR -->
+<section class="load-profit-section" id="load-profit-calculator" aria-labelledby="load-profit-heading">
+  <div class="container">
+    <div class="load-profit-card" data-load-profit-calculator>
+      <div class="load-profit-header">
+        <span class="load-profit-kicker">Free tool · No account required</span>
+        <h2 id="load-profit-heading">Load profitability calculator</h2>
+        <p class="load-profit-intro">Know what a load could actually earn you before you accept it. Enter your numbers to see revenue, expenses and estimated operating profit.</p>
+      </div>
+      <div class="load-profit-grid">
+        <div>
+          <div class="load-profit-fields">
+            <div class="load-profit-field">
+              <label for="profit-revenue">Total load revenue ($)</label>
+              <input id="profit-revenue" data-profit-input="revenue" type="number" inputmode="decimal" min="0" step="any" value="2400" required>
+            </div>
+            <div class="load-profit-field">
+              <label for="profit-loaded">Loaded miles</label>
+              <input id="profit-loaded" data-profit-input="loaded" type="number" inputmode="decimal" min="0" step="any" value="850" required>
+            </div>
+            <div class="load-profit-field">
+              <label for="profit-deadhead">Deadhead miles</label>
+              <input id="profit-deadhead" data-profit-input="deadhead" type="number" inputmode="decimal" min="0" step="any" value="60" required>
+            </div>
+            <div class="load-profit-field">
+              <label for="profit-cost">All-in operating cost ($/mile)</label>
+              <input id="profit-cost" data-profit-input="cost" type="number" inputmode="decimal" min="0" step="any" value="1.65" required aria-describedby="profit-cost-hint">
+            </div>
+          </div>
+          <p class="load-profit-hint" id="profit-cost-hint">Include fuel, maintenance, insurance, dispatch fees, tolls and other operating costs in your cost per mile. Count each cost only once.</p>
+          <button type="button" class="load-profit-reset" data-profit-reset>Reset example</button>
+        </div>
+        <div class="load-profit-results" aria-live="polite" aria-atomic="true">
+          <dl class="load-profit-primary">
+            <dt>Estimated net operating profit</dt>
+            <dd data-profit-output="profit">—</dd>
+          </dl>
+          <dl class="load-profit-metrics">
+            <div class="load-profit-metric"><dt>Total miles</dt><dd data-profit-output="miles">—</dd></div>
+            <div class="load-profit-metric"><dt>Gross revenue per mile</dt><dd data-profit-output="revenuePerMile">—</dd></div>
+            <div class="load-profit-metric"><dt>Estimated operating expenses</dt><dd data-profit-output="expenses">—</dd></div>
+            <div class="load-profit-metric"><dt>Profit per mile</dt><dd data-profit-output="profitPerMile">—</dd></div>
+          </dl>
+          <p class="load-profit-status" data-profit-status></p>
+        </div>
+      </div>
+      <noscript><p class="load-profit-hint">Enable JavaScript to calculate your load profitability.</p></noscript>
+      <p class="load-profit-disclaimer">Estimates use your inputs and total loaded plus deadhead miles; they are not guaranteed earnings. Income taxes are not included. Starting numbers are illustrative only. Your calculator inputs are not submitted or saved by this tool.</p>
+      <a class="load-profit-link" href="contact.html#onboard-form">Interested in dispatch support? Apply for the 7-day trial →</a>
+    </div>
+  </div>
+</section>
+
 <section class="pricing-section" id="additional-plans"><div class="container"><div class="services-header"><h2 class="section-title">NEED MORE <span>SUPPORT?</span></h2><p>For carriers who want additional dedicated or fleet coordination, separate service terms are agreed during onboarding.</p></div>
 <div class="rate-options extra-plans">
 <article class="rate-option"><h3>Dedicated Dispatcher</h3><div class="rate-number">10%<span> of gross load revenue</span></div><p>Standard services plus dedicated one-on-one dispatcher support and lane planning, subject to availability.</p><a href="contact.html?plan=dedicated#onboard-form" class="btn btn-secondary">Discuss Dedicated</a></article>
@@ -206,5 +261,6 @@
 
 <script src="nav.js?v=20261226-premium"></script>
 <script src="growth.js"></script>
+<script src="load-calculator.js?v=1" defer></script>
 </body>
 </html>
